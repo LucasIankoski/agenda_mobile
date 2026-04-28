@@ -57,12 +57,21 @@ build/web
 
 ### Render Static Site
 
-Use o arquivo `render.yaml` deste projeto ou configure manualmente:
+Use o arquivo `render.yaml` deste projeto ou configure manualmente.
+
+Campo Build Command:
+
+```bash
+if [ ! -d "$HOME/flutter" ]; then git clone https://github.com/flutter/flutter.git --depth 1 -b stable "$HOME/flutter"; fi && export PATH="$HOME/flutter/bin:$PATH" && flutter config --enable-web && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=https://agenda-escolar-8do9.onrender.com
+```
+
+Campo Publish Directory:
 
 ```text
-Build Command: if [ ! -d "$HOME/flutter" ]; then git clone https://github.com/flutter/flutter.git --depth 1 -b stable "$HOME/flutter"; fi && export PATH="$HOME/flutter/bin:$PATH" && flutter config --enable-web && flutter pub get && flutter build web --release --dart-define=API_BASE_URL=https://agenda-escolar-8do9.onrender.com
-Publish Directory: build/web
+build/web
 ```
+
+Nao coloque `Publish Directory: build/web` dentro do Build Command.
 
 Adicione um rewrite para SPA:
 
