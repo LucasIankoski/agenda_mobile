@@ -387,6 +387,8 @@ class Diary {
   final String? readById;
   final int version;
   final DiaryV2Payload payload;
+  final bool isAvailable;
+  final String? parsingCorrelationId;
 
   Diary({
     required this.id,
@@ -399,7 +401,26 @@ class Diary {
     required this.readById,
     required this.version,
     required this.payload,
+    this.isAvailable = true,
+    this.parsingCorrelationId,
   });
+
+  factory Diary.unavailable({required String correlationId}) {
+    return Diary(
+      id: '',
+      studentId: '',
+      createdById: '',
+      createdByName: '',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      read: false,
+      readAt: null,
+      readById: null,
+      version: 0,
+      payload: DiaryV2Payload.empty(),
+      isAvailable: false,
+      parsingCorrelationId: correlationId,
+    );
+  }
 
   factory Diary.fromJson(Map<String, dynamic> json) {
     final payloadMap = _asMap(json['payload']);
@@ -418,9 +439,15 @@ class Diary {
     );
   }
 
-  String get createdAtLabel => DateFormat('dd/MM/yyyy HH:mm').format(createdAt.toLocal());
+  String get createdAtLabel {
+    if (!isAvailable) return 'Data indisponível';
+    return DateFormat('dd/MM/yyyy HH:mm').format(createdAt.toLocal());
+  }
 
   String get listSummary {
+    if (!isAvailable) {
+      return 'Não foi possível processar este diário. Código: $parsingCorrelationId';
+    }
     final parts = <String>[];
     if (payload.sleep.morning.slept || payload.sleep.afternoon.slept) {
       parts.add('Sono');

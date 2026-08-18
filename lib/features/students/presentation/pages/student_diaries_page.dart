@@ -83,10 +83,10 @@ class StudentDiariesPage extends ConsumerWidget {
                     ),
                   for (final diary in page.items) ...[
                     SurfaceCard(
-                      tint: const Color(0xFFD8E6F4),
+                      tint: diary.isAvailable ? const Color(0xFFD8E6F4) : const Color(0xFFF9E1DE),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(28),
-                        onTap: () => context.push('/diaries/${diary.id}'),
+                        onTap: diary.isAvailable ? () => context.push('/diaries/${diary.id}') : null,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -94,17 +94,24 @@ class StudentDiariesPage extends ConsumerWidget {
                               width: 56,
                               height: 56,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF2E658F).withValues(alpha: 0.14),
+                                color: (diary.isAvailable ? const Color(0xFF2E658F) : const Color(0xFFB5473C))
+                                    .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Icon(Icons.menu_book_rounded, color: Color(0xFF2E658F)),
+                              child: Icon(
+                                diary.isAvailable ? Icons.menu_book_rounded : Icons.warning_amber_rounded,
+                                color: diary.isAvailable ? const Color(0xFF2E658F) : const Color(0xFFB5473C),
+                              ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(diary.createdAtLabel, style: Theme.of(context).textTheme.titleMedium),
+                                  Text(
+                                    diary.isAvailable ? diary.createdAtLabel : 'Registro indisponível',
+                                    style: Theme.of(context).textTheme.titleMedium,
+                                  ),
                                   const SizedBox(height: 6),
                                   Text(
                                     diary.listSummary,
@@ -114,8 +121,13 @@ class StudentDiariesPage extends ConsumerWidget {
                                   Wrap(
                                     spacing: 8,
                                     runSpacing: 8,
-                                    children: const [
-                                      StatusPill(label: 'Abrir detalhes', color: Color(0xFF17324B)),
+                                    children: [
+                                      StatusPill(
+                                        label: diary.isAvailable ? 'Abrir detalhes' : 'Tente atualizar a lista',
+                                        color: diary.isAvailable
+                                            ? const Color(0xFF17324B)
+                                            : const Color(0xFFB5473C),
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -129,7 +141,9 @@ class StudentDiariesPage extends ConsumerWidget {
                                 color: Colors.white.withValues(alpha: 0.82),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Icon(Icons.chevron_right_rounded),
+                              child: Icon(
+                                diary.isAvailable ? Icons.chevron_right_rounded : Icons.error_outline_rounded,
+                              ),
                             ),
                           ],
                         ),
